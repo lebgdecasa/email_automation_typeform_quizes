@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  quiz-automation:
+    build: .
+    container_name: quiz-automation-system
+    ports:
+      - "5000:5000"
+    environment:
+      # LLM Studio Configuration
+      - LLM_STUDIO_URL=http://host.docker.internal:1234/v1/chat/completions
+      - LLM_MODEL=local-model
+
+      # Email Configuration (Hostinger)
+      - SMTP_SERVER=smtp.hostinger.com
+      - SMTP_PORT=587
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - FROM_EMAIL=${FROM_EMAIL}
+
+      # Webhook Configuration
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET}
+
+    volumes:
+      - ./templates:/app/templates:ro
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
